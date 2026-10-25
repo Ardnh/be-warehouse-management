@@ -15,15 +15,17 @@ type CreateUserRequest struct {
 	FullName   string      `json:"full_name" validate:"required,max=150"`
 	Status     string      `json:"status" validate:"omitempty,oneof=ACTIVE INACTIVE"`
 	LocationID uuid.UUID   `json:"location_id" validate:"required"`
-	RoleIDs    []uuid.UUID `json:"role_ids" validate:"omitempty,dive,required"`
+	RoleID     uuid.UUID   `json:"role_id" validate:"required"`
+	RoleIDs    []uuid.UUID `json:"role_ids,omitempty" validate:"omitempty,dive,required"`
 }
 
 type UpdateUserRequest struct {
-	Username *string     `json:"username" validate:"omitempty,alphanum,min=3,max=50"`
-	Email    *string     `json:"email" validate:"omitempty,email,max=150"`
-	FullName *string     `json:"full_name" validate:"omitempty,max=150"`
-	Status   *string     `json:"status" validate:"omitempty,oneof=ACTIVE INACTIVE"`
-	RoleIDs  []uuid.UUID `json:"role_ids" validate:"omitempty,dive,required"`
+	Username   *string     `json:"username" validate:"omitempty,alphanum,min=3,max=50"`
+	Email      *string     `json:"email" validate:"omitempty,email,max=150"`
+	FullName   *string     `json:"full_name" validate:"omitempty,max=150"`
+	Status     *string     `json:"status" validate:"omitempty,oneof=ACTIVE INACTIVE"`
+	LocationID *uuid.UUID  `json:"location_id"`
+	RoleIDs    []uuid.UUID `json:"role_ids,omitempty" validate:"omitempty,dive,required"`
 }
 
 type ChangePasswordRequest struct {
@@ -38,7 +40,8 @@ type LoginRequest struct {
 
 type AssignRolesRequest struct {
 	LocationID uuid.UUID   `json:"location_id" validate:"required"`
-	RoleIDs    []uuid.UUID `json:"role_ids" validate:"required,min=1,dive,required"`
+	RoleID     uuid.UUID   `json:"role_id" validate:"required"`
+	RoleIDs    []uuid.UUID `json:"role_ids,omitempty" validate:"omitempty,dive,required"`
 }
 
 type User struct {
@@ -67,6 +70,15 @@ func ToUserResponse(u *entity.User) User {
 		Status:    u.Status,
 		CreatedAt: u.CreatedAt,
 		UpdatedAt: u.UpdatedAt,
+	}
+
+	if u.Assignments != nil {
+		if u.Assignments.Location != nil {
+			res.Location = ToLocationResponse(u.Assignments.Location)
+		}
+		if u.Assignments.Role != nil {
+			res.Roles = ToRoleResponse(u.Assignments.Role)
+		}
 	}
 
 	return res

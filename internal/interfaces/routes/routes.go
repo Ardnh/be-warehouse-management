@@ -43,6 +43,7 @@ func SetupAPIRoutes(
 	user := api.Group("/user", authMiddleware.Authenticate())
 	user.Get("/profile", authzMiddleware.Require("user", "read"), userHandler.GetProfile)
 	user.Get("/", authzMiddleware.Require("user", "read"), userHandler.FindAll)
+	user.Get("/:id", authzMiddleware.Require("user", "read"), userHandler.FindByID)
 	user.Post("/", authzMiddleware.Require("user", "create"), userHandler.Create)
 	user.Put("/:id", authzMiddleware.Require("user", "update"), userHandler.Update)
 	user.Delete("/:id", authzMiddleware.Require("user", "delete"), userHandler.Delete)
