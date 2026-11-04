@@ -40,7 +40,7 @@ type Product struct {
 }
 
 func NewProductResponse(p entity.Product) Product {
-	return Product{
+	response := Product{
 		ID:         p.ID,
 		CustomerID: p.CustomerID,
 		SKU:        p.SKU,
@@ -52,4 +52,13 @@ func NewProductResponse(p entity.Product) Product {
 		UpdatedAt:  p.UpdatedAt,
 		DeletedAt:  p.DeletedAt,
 	}
+	if p.Uom != nil {
+		uom := NewUomResponse(*p.Uom)
+		response.Uom = &uom
+	}
+	if p.Customer != nil {
+		customer := ToCustomerDTO(p.Customer)
+		response.Customer = &customer
+	}
+	return response
 }
