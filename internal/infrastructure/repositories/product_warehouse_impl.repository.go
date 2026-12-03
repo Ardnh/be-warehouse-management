@@ -24,7 +24,7 @@ func NewProductWarehouseRepository(db *gorm.DB, redis *redis.Client) repositorie
 
 func (r *ProductWarehouseRepositoryImpl) FindByProductAndWarehouse(ctx context.Context, productID uuid.UUID, warehouseID uuid.UUID) (*entity.ProductWarehouse, error) {
 	var productWarehouse entity.ProductWarehouse
-	err := r.db.WithContext(ctx).Where("product_id = ? AND warehouse_id = ?", productID, warehouseID).First(&productWarehouse).Error
+	err := Conn(ctx, r.db).WithContext(ctx).Where("product_id = ? AND warehouse_id = ?", productID, warehouseID).First(&productWarehouse).Error
 	if err != nil {
 		return nil, err
 	}
@@ -32,6 +32,6 @@ func (r *ProductWarehouseRepositoryImpl) FindByProductAndWarehouse(ctx context.C
 }
 
 func (r *ProductWarehouseRepositoryImpl) Create(ctx context.Context, customer entity.ProductWarehouse) error {
-	err := r.db.WithContext(ctx).Create(&customer).Error
+	err := Conn(ctx, r.db).WithContext(ctx).Create(&customer).Error
 	return err
 }

@@ -67,32 +67,28 @@ func (h *InboundOrderHandler) FindByID(c fiber.Ctx) error {
 func (h *InboundOrderHandler) Create(c fiber.Ctx) error {
 	entry := h.requestLog(c, "Create")
 	var request dto.CreateInboundOrderRequest
-	warehouseID, ok := c.Locals("warehouse_id").(string)
-	if !ok || warehouseID == "" {
-		entry.Warn("warehouse context missing for inbound order creation")
-		return responses.HandleError(c, fiber.ErrBadRequest)
-	}
-
 	if err := c.Bind().Body(&request); err != nil {
 		entry.WithError(err).Warn("failed to parse inbound order request")
-		return responses.HandleError(c, fiber.ErrBadRequest)
+		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, err.Error())
 	}
 	if err := h.validator.Struct(&request); err != nil {
 		entry.WithError(err).Warn("inbound order request validation failed")
 		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, validator_utils.FormatValidationErrors(err))
 	}
 
-	warehouseIDUUID, err := uuid.Parse(warehouseID)
-	if err != nil {
-		entry.WithError(err).Warn("invalid warehouse ID in request context")
-		return responses.HandleError(c, err)
+	if request.WarehouseID == nil || *request.WarehouseID == uuid.Nil {
+		entry.Warn("warehouse_id is missing or invalid in inbound order request")
+		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, map[string]string{
+			"warehouse_id": "warehouse_id is required and must be a valid UUID",
+		})
 	}
+	warehouseID := *request.WarehouseID
 	entry = entry.WithFields(logrus.Fields{
-		"warehouse_id": warehouseIDUUID.String(),
+		"warehouse_id": warehouseID.String(),
 		"customer_id":  request.CustomerID.String(),
 		"item_count":   len(request.Items),
 	})
-	if err := h.service.Create(c.Context(), warehouseIDUUID, request); err != nil {
+	if err := h.service.Create(c.Context(), warehouseID, request); err != nil {
 		entry.WithError(err).Error("failed to create inbound order")
 		return responses.HandleError(c, err)
 	}
@@ -111,7 +107,7 @@ func (h *InboundOrderHandler) Update(c fiber.Ctx) error {
 	var request dto.UpdateInboundOrderRequest
 	if err = c.Bind().Body(&request); err != nil {
 		entry.WithError(err).Warn("failed to parse inbound order update request")
-		return responses.HandleError(c, fiber.ErrBadRequest)
+		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, err.Error())
 	}
 	if err = h.validator.Struct(&request); err != nil {
 		entry.WithError(err).Warn("inbound order update validation failed")
@@ -136,7 +132,7 @@ func (h *InboundOrderHandler) UpdateStatus(c fiber.Ctx) error {
 	var request dto.UpdateInboundOrderStatusRequest
 	if err = c.Bind().Body(&request); err != nil {
 		entry.WithError(err).Warn("failed to parse inbound order status request")
-		return responses.HandleError(c, fiber.ErrBadRequest)
+		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, err.Error())
 	}
 	if err = h.validator.Struct(&request); err != nil {
 		entry.WithError(err).Warn("inbound order status validation failed")

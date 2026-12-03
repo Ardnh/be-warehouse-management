@@ -75,7 +75,7 @@ func (h *InboundOrderItemHandler) Create(c fiber.Ctx) error {
 	var request dto.CreateInboundOrderItemRequest
 	if err = c.Bind().Body(&request); err != nil {
 		entry.WithError(err).Warn("failed to parse inbound order item request")
-		return responses.HandleError(c, fiber.ErrBadRequest)
+		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, err.Error())
 	}
 	if err = h.validator.Struct(&request); err != nil {
 		entry.WithError(err).Warn("inbound order item request validation failed")
@@ -101,7 +101,7 @@ func (h *InboundOrderItemHandler) Update(c fiber.Ctx) error {
 	var request dto.UpdateInboundOrderItemRequest
 	if err = c.Bind().Body(&request); err != nil {
 		entry.WithError(err).Warn("failed to parse inbound order item update request")
-		return responses.HandleError(c, fiber.ErrBadRequest)
+		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, err.Error())
 	}
 	if err = h.validator.Struct(&request); err != nil {
 		entry.WithError(err).Warn("inbound order item update validation failed")

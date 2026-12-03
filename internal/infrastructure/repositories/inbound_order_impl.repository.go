@@ -30,7 +30,7 @@ func (r *InboundOrderRepositoryImpl) FindAll(ctx context.Context, filter domainr
 	start := time.Now()
 	var list []entity.InboundOrder
 	var total int64
-	query := Conn(ctx, r.db).Model(&entity.InboundOrder{}).Preload("Customer").Preload("Items")
+	query := Conn(ctx, r.db).Model(&entity.InboundOrder{}).Preload("Warehouse").Preload("Items")
 	if filter.Search != "" {
 		query = query.Where("order_number ILIKE ?", "%"+filter.Search+"%")
 	}

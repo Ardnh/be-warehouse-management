@@ -12,7 +12,6 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
-	"gorm.io/gorm"
 )
 
 type InboundOrderServiceImpl struct {
@@ -95,33 +94,7 @@ func (s *InboundOrderServiceImpl) Create(ctx context.Context, warehouseID uuid.U
 			)
 		}
 
-		// 2. Auto-register Customer -> Warehouse
-		customerWarehouse, err := s.customerWarehouseRepository.FindByCustomerAndWarehouse(
-			txCtx,
-			request.CustomerID,
-			warehouseID,
-		)
-
-		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-			return err
-		}
-
-		if customerWarehouse == nil {
-			customerWarehouse = &entity.CustomerWarehouse{
-				ID:          uuid.New(),
-				CustomerID:  request.CustomerID,
-				WarehouseID: warehouseID,
-				Status:      "active",
-				CreatedAt:   time.Now(),
-				UpdatedAt:   time.Now(),
-			}
-
-			if err := s.customerWarehouseRepository.Create(txCtx, *customerWarehouse); err != nil {
-				return err
-			}
-		}
-
-		// 3. Create Inbound Order
+		// 2. Create Inbound Order
 		order := entity.InboundOrder{
 			ID:                uuid.New(),
 			WarehouseID:       warehouseID,
@@ -135,7 +108,7 @@ func (s *InboundOrderServiceImpl) Create(ctx context.Context, warehouseID uuid.U
 		}
 		orderNumber = order.OrderNumber
 
-		// 4. Validate + auto-register Products
+		// 3. Validate
 		for _, item := range request.Items {
 
 			product, err := s.productRepository.FindByID(
@@ -150,35 +123,7 @@ func (s *InboundOrderServiceImpl) Create(ctx context.Context, warehouseID uuid.U
 				return errors.New("product not found")
 			}
 
-			productWarehouse, err := s.productWarehouseRepository.FindByProductAndWarehouse(
-				txCtx,
-				item.ProductID,
-				warehouseID,
-			)
-
-			if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
-				return err
-			}
-
-			if productWarehouse == nil {
-				productWarehouse = &entity.ProductWarehouse{
-					ID:          uuid.New(),
-					ProductID:   item.ProductID,
-					WarehouseID: warehouseID,
-					Status:      "active",
-					CreatedAt:   time.Now(),
-					UpdatedAt:   time.Now(),
-				}
-
-				if err := s.productWarehouseRepository.Create(
-					txCtx,
-					*productWarehouse,
-				); err != nil {
-					return err
-				}
-			}
-
-			// 5. Add Inbound Order Item
+			// 4. Add Inbound Order Item
 			order.Items = append(
 				order.Items,
 				entity.InboundOrderItem{
@@ -208,37 +153,47 @@ func (s *InboundOrderServiceImpl) Update(ctx context.Context, id uuid.UUID, requ
 		"method":           "Update",
 		"inbound_order_id": id.String(),
 	})
-	// order, err := s.inboundOrder.FindByID(ctx, id)
-	// if err != nil {
-	// 	return err
-	// }
-	// if !order.Status.IsEditable() {
-	// 	return fiberErr("inbound order cannot be edited in its current status")
-	// }
-	// if request.CustomerID != nil {
-	// 	order.CustomerID = *request.CustomerID
-	// }
-	// if request.ExpectedArrivalAt != nil {
-	// 	order.ExpectedArrivalAt = request.ExpectedArrivalAt
-	// }
-	// if request.Notes != nil {
-	// 	order.Notes = request.Notes
-	// }
-	// for _, item := range request.Items {
-	// 	if item.ID != nil {
-	// 		existing, findErr := s.items.FindByID(ctx, *item.ID)
-	// 		if findErr != nil {
-	// 			return findErr
-	// 		}
-	// 		existing.ProductID = item.ProductID
-	// 		existing.ExpectedQty = item.ExpectedQty
-	// 		if err = s.items.Update(ctx, existing); err != nil {
-	// 			return err
-	// 		}
-	// 	} else if err = s.items.Create(ctx, entity.InboundOrderItem{ID: uuid.New(), InboundOrderID: id, ProductID: item.ProductID, ExpectedQty: item.ExpectedQty, CreatedAt: time.Now()}); err != nil {
-	// 		return err
-	// 	}
-	// }
+
+	inboundOrderById, err := s.inboundOrder.FindByID(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if !inboundOrderById.Status.IsEditable() {
+		return fiberErr("inbound order cannot be edited in its current status")
+	}
+
+	if request.CustomerID != nil {
+		inboundOrderById.CustomerID = *request.CustomerID
+	}
+
+	if request.WarehouseID != nil {
+		inboundOrderById.WarehouseID = *request.WarehouseID
+	}
+
+	if request.ExpectedArrivalAt != nil {
+		inboundOrderById.ExpectedArrivalAt = request.ExpectedArrivalAt
+	}
+
+	if request.Notes != nil {
+		inboundOrderById.Notes = request.Notes
+	}
+
+	for _, item := range request.Items {
+		if item.ID != nil {
+			existing, findErr := s.inboundOrderItems.FindByID(ctx, *item.ID)
+			if findErr != nil {
+				return findErr
+			}
+			existing.ProductID = item.ProductID
+			existing.ExpectedQty = item.ExpectedQty
+			if err = s.inboundOrderItems.Update(ctx, existing); err != nil {
+				return err
+			}
+		} else if err = s.inboundOrderItems.Create(ctx, entity.InboundOrderItem{ID: uuid.New(), InboundOrderID: id, ProductID: item.ProductID, ExpectedQty: item.ExpectedQty, CreatedAt: time.Now()}); err != nil {
+			return err
+		}
+	}
 	entry.Warn("inbound order update currently performs no changes")
 	return nil
 }

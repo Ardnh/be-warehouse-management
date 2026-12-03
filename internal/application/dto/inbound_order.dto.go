@@ -8,6 +8,7 @@ import (
 )
 
 type CreateInboundOrderRequest struct {
+	WarehouseID       *uuid.UUID                      `json:"warehouse_id" validate:"required"`
 	CustomerID        uuid.UUID                       `json:"customer_id" validate:"required"`
 	ExpectedArrivalAt *time.Time                      `json:"expected_arrival_at"`
 	Notes             *string                         `json:"notes" validate:"omitempty,max=1000"`
@@ -15,6 +16,7 @@ type CreateInboundOrderRequest struct {
 }
 
 type UpdateInboundOrderRequest struct {
+	WarehouseID 		*uuid.UUID       					  `json:"warehouse_id"`
 	CustomerID        *uuid.UUID                      `json:"customer_id"`
 	ExpectedArrivalAt *time.Time                      `json:"expected_arrival_at"`
 	Notes             *string                         `json:"notes" validate:"omitempty,max=1000"`
@@ -41,6 +43,7 @@ type ListInboundOrderQuery struct {
 type InboundOrderResponse struct {
 	ID                uuid.UUID                  `json:"id"`
 	CustomerID        uuid.UUID                  `json:"customer_id"`
+	WarehouseID        uuid.UUID                  `json:"warehouse_id"`
 	OrderNumber       string                     `json:"order_number"`
 	Status            string                     `json:"status"`
 	ExpectedArrivalAt *time.Time                 `json:"expected_arrival_at"`
@@ -58,6 +61,7 @@ func ToInboundOrderResponse(e *entity.InboundOrder) *InboundOrderResponse {
 	res := &InboundOrderResponse{
 		ID:                e.ID,
 		CustomerID:        e.CustomerID,
+		WarehouseID: 		 e.WarehouseID,
 		OrderNumber:       e.OrderNumber,
 		Status:            e.Status.String(),
 		ExpectedArrivalAt: e.ExpectedArrivalAt,
