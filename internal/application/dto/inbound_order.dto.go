@@ -4,13 +4,14 @@ import (
 	"time"
 
 	"github.com/Ardnh/be-warehouse-management/internal/domain/entity"
+	"github.com/Ardnh/be-warehouse-management/internal/types"
 	"github.com/google/uuid"
 )
 
 type CreateInboundOrderRequest struct {
 	WarehouseID       *uuid.UUID                      `json:"warehouse_id" validate:"required"`
 	CustomerID        uuid.UUID                       `json:"customer_id" validate:"required"`
-	ExpectedArrivalAt *time.Time                      `json:"expected_arrival_at"`
+	ExpectedArrivalAt *types.Date                      `json:"expected_arrival_at"`
 	Notes             *string                         `json:"notes" validate:"omitempty,max=1000"`
 	Items             []CreateInboundOrderItemRequest `json:"items" validate:"required,min=1,dive"`
 }
@@ -18,7 +19,7 @@ type CreateInboundOrderRequest struct {
 type UpdateInboundOrderRequest struct {
 	WarehouseID 		*uuid.UUID       					  `json:"warehouse_id"`
 	CustomerID        *uuid.UUID                      `json:"customer_id"`
-	ExpectedArrivalAt *time.Time                      `json:"expected_arrival_at"`
+	ExpectedArrivalAt *types.Date                      `json:"expected_arrival_at"`
 	Notes             *string                         `json:"notes" validate:"omitempty,max=1000"`
 	Items             []UpdateInboundOrderItemRequest `json:"items" validate:"omitempty,dive"`
 }

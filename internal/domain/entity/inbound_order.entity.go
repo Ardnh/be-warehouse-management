@@ -3,6 +3,7 @@ package entity
 import (
 	"time"
 
+	"github.com/Ardnh/be-warehouse-management/internal/types"
 	"github.com/google/uuid"
 )
 
@@ -43,7 +44,7 @@ type InboundOrder struct {
 	CustomerID        uuid.UUID          `gorm:"type:uuid;not null;index"`
 	OrderNumber       string             `gorm:"type:varchar(50);not null;uniqueIndex"`
 	Status            InboundOrderStatus `gorm:"type:varchar(30);not null;index;default:'DRAFT'"`
-	ExpectedArrivalAt *time.Time         `gorm:"type:timestamptz;index"`
+	ExpectedArrivalAt  types.Date `gorm:"type:date;index"`
 	Notes             *string            `gorm:"type:text"`
 	CreatedAt         time.Time          `gorm:"type:timestamptz;not null;default:now()"`
 	UpdatedAt         time.Time          `gorm:"type:timestamptz;not null;default:now()"`

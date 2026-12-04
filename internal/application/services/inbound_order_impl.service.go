@@ -101,7 +101,7 @@ func (s *InboundOrderServiceImpl) Create(ctx context.Context, warehouseID uuid.U
 			CustomerID:        request.CustomerID,
 			OrderNumber:       "IN-" + uuid.NewString()[:8],
 			Status:            entity.InboundStatusDraft,
-			ExpectedArrivalAt: request.ExpectedArrivalAt,
+			ExpectedArrivalAt: *request.ExpectedArrivalAt,
 			Notes:             request.Notes,
 			CreatedAt:         time.Now(),
 			UpdatedAt:         time.Now(),
@@ -172,7 +172,7 @@ func (s *InboundOrderServiceImpl) Update(ctx context.Context, id uuid.UUID, requ
 	}
 
 	if request.ExpectedArrivalAt != nil {
-		inboundOrderById.ExpectedArrivalAt = request.ExpectedArrivalAt
+		inboundOrderById.ExpectedArrivalAt = *request.ExpectedArrivalAt
 	}
 
 	if request.Notes != nil {
