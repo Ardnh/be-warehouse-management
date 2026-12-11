@@ -47,7 +47,7 @@ type InboundOrderResponse struct {
 	WarehouseID        uuid.UUID                  `json:"warehouse_id"`
 	OrderNumber       string                     `json:"order_number"`
 	Status            string                     `json:"status"`
-	ExpectedArrivalAt *time.Time                 `json:"expected_arrival_at"`
+	ExpectedArrivalAt *types.Date                 `json:"expected_arrival_at"`
 	Notes             *string                    `json:"notes"`
 	CreatedAt         time.Time                  `json:"created_at"`
 	UpdatedAt         time.Time                  `json:"updated_at"`
@@ -65,7 +65,7 @@ func ToInboundOrderResponse(e *entity.InboundOrder) *InboundOrderResponse {
 		WarehouseID: 		 e.WarehouseID,
 		OrderNumber:       e.OrderNumber,
 		Status:            e.Status.String(),
-		ExpectedArrivalAt: e.ExpectedArrivalAt,
+		ExpectedArrivalAt: &e.ExpectedArrivalAt,
 		Notes:             e.Notes,
 		CreatedAt:         e.CreatedAt,
 		UpdatedAt:         e.UpdatedAt,
