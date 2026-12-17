@@ -18,7 +18,11 @@ func NewReceivingRepository(db *gorm.DB) domainrepositories.ReceivingRepository 
 func (r *ReceivingRepositoryImpl) FindAll(ctx context.Context, filter domainrepositories.Filter) ([]entity.Receiving, int64, error) {
 	var items []entity.Receiving
 	var total int64
-	q := Conn(ctx, r.db).Model(&entity.Receiving{}).Preload("Items")
+	q := Conn(ctx, r.db).
+		Model(&entity.Receiving{}).
+		Preload("Location").
+		Preload("Items.InboundOrderItem.ReceivingItems.Receiving").
+		Preload("Items")
 	if filter.Search != "" {
 		q = q.Where("receiving_number ILIKE ?", "%"+filter.Search+"%")
 	}
@@ -33,7 +37,11 @@ func (r *ReceivingRepositoryImpl) FindAll(ctx context.Context, filter domainrepo
 
 func (r *ReceivingRepositoryImpl) FindByID(ctx context.Context, id uuid.UUID) (*entity.Receiving, error) {
 	var item entity.Receiving
-	if err := Conn(ctx, r.db).Preload("Items").First(&item, id).Error; err != nil {
+	if err := Conn(ctx, r.db).
+		Preload("Location").
+		Preload("Items.InboundOrderItem.ReceivingItems.Receiving").
+		Preload("Items").
+		First(&item, id).Error; err != nil {
 		return nil, err
 	}
 	return &item, nil

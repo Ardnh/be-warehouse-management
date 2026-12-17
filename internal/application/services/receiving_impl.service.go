@@ -35,10 +35,10 @@ func (s *ReceivingServiceImpl) FindByID(c context.Context, id uuid.UUID) (*dto.R
 	}
 	return dto.ToReceivingResponse(x), nil
 }
-func (s *ReceivingServiceImpl) Create(c context.Context, r dto.CreateReceivingRequest) error {
+func (s *ReceivingServiceImpl) Create(c context.Context, locationID uuid.UUID, r dto.CreateReceivingRequest) error {
 	now := time.Now()
 	n := "RCV-" + uuid.NewString()[:8]
-	x := entity.Receiving{ID: uuid.New(), InboundOrderID: r.InboundOrderID, ReceivingNumber: n, Status: "draft", ReceivedAt: r.ReceivedAt, ReceivedBy: r.ReceivedBy, Notes: r.Notes, CreatedAt: now}
+	x := entity.Receiving{ID: uuid.New(), LocationID: locationID, InboundOrderID: r.InboundOrderID, ReceivingNumber: n, Status: "draft", ReceivedAt: r.ReceivedAt, ReceivedBy: r.ReceivedBy, Notes: r.Notes, CreatedAt: now}
 	for _, v := range r.Items {
 		x.Items = append(x.Items, entity.ReceivingItem{ID: uuid.New(), ReceivingID: x.ID, InboundOrderItemID: v.InboundOrderItemID, ProductID: v.ProductID, ReceivedQty: v.ReceivedQty, CreatedAt: now})
 	}

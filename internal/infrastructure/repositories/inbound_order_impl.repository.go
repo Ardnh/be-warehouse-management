@@ -30,7 +30,11 @@ func (r *InboundOrderRepositoryImpl) FindAll(ctx context.Context, filter domainr
 	start := time.Now()
 	var list []entity.InboundOrder
 	var total int64
-	query := Conn(ctx, r.db).Model(&entity.InboundOrder{}).Preload("Warehouse").Preload("Items")
+	query := Conn(ctx, r.db).
+		Model(&entity.InboundOrder{}).
+		Preload("Location").
+		Preload("Items.ReceivingItems.Receiving").
+		Preload("Items")
 	if filter.Search != "" {
 		query = query.Where("order_number ILIKE ?", "%"+filter.Search+"%")
 	}
@@ -58,7 +62,12 @@ func (r *InboundOrderRepositoryImpl) FindByID(ctx context.Context, id uuid.UUID)
 		"inbound_order_id": id.String(),
 	})
 	var item entity.InboundOrder
-	if err := Conn(ctx, r.db).Preload("Customer").Preload("Items").First(&item, id).Error; err != nil {
+	if err := Conn(ctx, r.db).
+		Preload("Customer").
+		Preload("Location").
+		Preload("Items.ReceivingItems.Receiving").
+		Preload("Items").
+		First(&item, id).Error; err != nil {
 		entry.WithError(err).Error("failed to query inbound order")
 		return nil, err
 	}
@@ -71,7 +80,7 @@ func (r *InboundOrderRepositoryImpl) Create(ctx context.Context, item entity.Inb
 		"component":        "inbound_order_repository",
 		"method":           "Create",
 		"inbound_order_id": item.ID.String(),
-		"warehouse_id":     item.WarehouseID.String(),
+		"location_id":      item.LocationID.String(),
 		"customer_id":      item.CustomerID.String(),
 		"item_count":       len(item.Items),
 	})

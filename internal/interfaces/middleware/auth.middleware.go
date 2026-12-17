@@ -7,6 +7,7 @@ import (
 	http "github.com/Ardnh/be-warehouse-management/internal/interfaces/response"
 	"github.com/gofiber/fiber/v3"
 	"github.com/golang-jwt/jwt/v5"
+	"github.com/google/uuid"
 	"github.com/sirupsen/logrus"
 )
 
@@ -128,6 +129,18 @@ func (am *AuthMiddleware) Authenticate() fiber.Handler {
 
 		fields["user_id"] = userID
 		c.Locals("user_id", userID)
+
+		if locationID, ok := claims["location_id"].(string); ok && locationID != "" {
+			parsedLocationID, err := uuid.Parse(locationID)
+			if err != nil || parsedLocationID == uuid.Nil {
+				am.log.WithFields(fields).Warn("claim location_id tidak valid")
+				return http.NewErrorResponse(c, fiber.StatusUnauthorized, "Invalid token claims", nil)
+			}
+			locationID = parsedLocationID.String()
+			fields["location_id"] = locationID
+			c.Locals("location_id", locationID)
+		}
+
 		am.log.WithFields(fields).Debug("autentikasi berhasil")
 
 		return c.Next()

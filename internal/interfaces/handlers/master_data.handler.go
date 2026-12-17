@@ -34,6 +34,19 @@ func masterFilter(c fiber.Ctx) (dto.FilterDTO, error) {
 
 func masterID(c fiber.Ctx) (uuid.UUID, error) { return masterParamID(c, "id") }
 
+func masterLocationID(c fiber.Ctx) (uuid.UUID, error) {
+	locationID, ok := c.Locals("location_id").(string)
+	if !ok || locationID == "" {
+		return uuid.Nil, fiber.ErrUnauthorized
+	}
+
+	parsed, err := uuid.Parse(locationID)
+	if err != nil || parsed == uuid.Nil {
+		return uuid.Nil, fiber.ErrUnauthorized
+	}
+	return parsed, nil
+}
+
 func masterParamID(c fiber.Ctx, name string) (uuid.UUID, error) {
 	id := c.Params(name)
 	if id == "" {

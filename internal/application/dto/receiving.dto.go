@@ -9,6 +9,7 @@ import (
 
 type ReceivingResponse struct {
 	ID              uuid.UUID               `json:"id"`
+	LocationID      uuid.UUID               `json:"location_id"`
 	InboundOrderID  uuid.UUID               `json:"inbound_order_id"`
 	ReceivingNumber string                  `json:"receiving_number"`
 	Status          string                  `json:"status"`
@@ -53,6 +54,7 @@ func ToReceivingResponse(e *entity.Receiving) *ReceivingResponse {
 
 	res := &ReceivingResponse{
 		ID:              e.ID,
+		LocationID:      e.LocationID,
 		InboundOrderID:  e.InboundOrderID,
 		ReceivingNumber: e.ReceivingNumber,
 		Status:          e.Status,

@@ -17,7 +17,7 @@ func NewReceivingItemRepository(db *gorm.DB) domainrepositories.ReceivingItemRep
 
 func (r *ReceivingItemRepositoryImpl) FindAllByReceiving(ctx context.Context, receivingID uuid.UUID) ([]entity.ReceivingItem, error) {
 	var items []entity.ReceivingItem
-	if err := Conn(ctx, r.db).Where("receiving_id = ?", receivingID).Preload("Product").Preload("InboundOrderItem").Find(&items).Error; err != nil {
+	if err := Conn(ctx, r.db).Where("receiving_id = ?", receivingID).Preload("Product").Preload("InboundOrderItem.ReceivingItems.Receiving").Find(&items).Error; err != nil {
 		return nil, err
 	}
 	return items, nil
@@ -25,7 +25,7 @@ func (r *ReceivingItemRepositoryImpl) FindAllByReceiving(ctx context.Context, re
 
 func (r *ReceivingItemRepositoryImpl) FindByID(ctx context.Context, id uuid.UUID) (*entity.ReceivingItem, error) {
 	var item entity.ReceivingItem
-	if err := Conn(ctx, r.db).Preload("Product").Preload("InboundOrderItem").First(&item, id).Error; err != nil {
+	if err := Conn(ctx, r.db).Preload("Product").Preload("InboundOrderItem.ReceivingItems.Receiving").First(&item, id).Error; err != nil {
 		return nil, err
 	}
 	return &item, nil

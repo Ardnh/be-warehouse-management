@@ -23,6 +23,8 @@ type InboundOrderItemResponse struct {
 	InboundOrderID uuid.UUID `json:"inbound_order_id"`
 	ProductID      uuid.UUID `json:"product_id"`
 	ExpectedQty    int       `json:"expected_qty"`
+	ReceivedQty    int       `json:"received_qty"`
+	RemainingQty   int       `json:"remaining_qty"`
 	CreatedAt      time.Time `json:"created_at"`
 	UpdatedAt      time.Time `json:"updated_at"`
 }
@@ -33,6 +35,8 @@ func ToInboundOrderItemResponse(e *entity.InboundOrderItem) InboundOrderItemResp
 		InboundOrderID: e.InboundOrderID,
 		ProductID:      e.ProductID,
 		ExpectedQty:    e.ExpectedQty,
+		ReceivedQty:    e.TotalReceivedQty(),
+		RemainingQty:   e.RemainingQty(),
 		CreatedAt:      e.CreatedAt,
 		UpdatedAt:      e.UpdatedAt,
 	}

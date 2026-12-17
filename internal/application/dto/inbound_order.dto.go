@@ -9,17 +9,15 @@ import (
 )
 
 type CreateInboundOrderRequest struct {
-	WarehouseID       *uuid.UUID                      `json:"warehouse_id" validate:"required"`
 	CustomerID        uuid.UUID                       `json:"customer_id" validate:"required"`
-	ExpectedArrivalAt *types.Date                      `json:"expected_arrival_at"`
+	ExpectedArrivalAt *types.Date                     `json:"expected_arrival_at"`
 	Notes             *string                         `json:"notes" validate:"omitempty,max=1000"`
 	Items             []CreateInboundOrderItemRequest `json:"items" validate:"required,min=1,dive"`
 }
 
 type UpdateInboundOrderRequest struct {
-	WarehouseID 		*uuid.UUID       					  `json:"warehouse_id"`
 	CustomerID        *uuid.UUID                      `json:"customer_id"`
-	ExpectedArrivalAt *types.Date                      `json:"expected_arrival_at"`
+	ExpectedArrivalAt *types.Date                     `json:"expected_arrival_at"`
 	Notes             *string                         `json:"notes" validate:"omitempty,max=1000"`
 	Items             []UpdateInboundOrderItemRequest `json:"items" validate:"omitempty,dive"`
 }
@@ -44,10 +42,10 @@ type ListInboundOrderQuery struct {
 type InboundOrderResponse struct {
 	ID                uuid.UUID                  `json:"id"`
 	CustomerID        uuid.UUID                  `json:"customer_id"`
-	WarehouseID        uuid.UUID                  `json:"warehouse_id"`
+	LocationID        uuid.UUID                  `json:"location_id"`
 	OrderNumber       string                     `json:"order_number"`
 	Status            string                     `json:"status"`
-	ExpectedArrivalAt *types.Date                 `json:"expected_arrival_at"`
+	ExpectedArrivalAt *types.Date                `json:"expected_arrival_at"`
 	Notes             *string                    `json:"notes"`
 	CreatedAt         time.Time                  `json:"created_at"`
 	UpdatedAt         time.Time                  `json:"updated_at"`
@@ -62,7 +60,7 @@ func ToInboundOrderResponse(e *entity.InboundOrder) *InboundOrderResponse {
 	res := &InboundOrderResponse{
 		ID:                e.ID,
 		CustomerID:        e.CustomerID,
-		WarehouseID: 		 e.WarehouseID,
+		LocationID:        e.LocationID,
 		OrderNumber:       e.OrderNumber,
 		Status:            e.Status.String(),
 		ExpectedArrivalAt: &e.ExpectedArrivalAt,

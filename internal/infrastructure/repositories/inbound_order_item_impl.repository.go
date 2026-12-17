@@ -31,6 +31,7 @@ func (r *InboundOrderItemRepositoryImpl) FindAllByInboundOrder(ctx context.Conte
 	if err := Conn(ctx, r.db).
 		Where("inbound_order_id = ?", orderID).
 		Preload("Product").
+		Preload("ReceivingItems.Receiving").
 		Find(&list).Error; err != nil {
 		entry.WithError(err).Error("failed to query inbound order items")
 		return nil, err
@@ -49,7 +50,10 @@ func (r *InboundOrderItemRepositoryImpl) FindByID(ctx context.Context, id uuid.U
 		"inbound_order_item_id": id.String(),
 	})
 	var item entity.InboundOrderItem
-	if err := Conn(ctx, r.db).Preload("Product").First(&item, id).Error; err != nil {
+	if err := Conn(ctx, r.db).
+		Preload("Product").
+		Preload("ReceivingItems.Receiving").
+		First(&item, id).Error; err != nil {
 		entry.WithError(err).Error("failed to query inbound order item")
 		return nil, err
 	}

@@ -69,13 +69,13 @@ func (s *InboundOrderServiceImpl) FindByID(ctx context.Context, id uuid.UUID) (*
 	return dto.ToInboundOrderResponse(item), nil
 }
 
-func (s *InboundOrderServiceImpl) Create(ctx context.Context, warehouseID uuid.UUID, request dto.CreateInboundOrderRequest) error {
+func (s *InboundOrderServiceImpl) Create(ctx context.Context, locationID uuid.UUID, request dto.CreateInboundOrderRequest) error {
 	entry := s.log.WithFields(logrus.Fields{
-		"component":    "inbound_order_service",
-		"method":       "Create",
-		"warehouse_id": warehouseID.String(),
-		"customer_id":  request.CustomerID.String(),
-		"item_count":   len(request.Items),
+		"component":   "inbound_order_service",
+		"method":      "Create",
+		"location_id": locationID.String(),
+		"customer_id": request.CustomerID.String(),
+		"item_count":  len(request.Items),
 	})
 
 	orderNumber := ""
@@ -97,7 +97,7 @@ func (s *InboundOrderServiceImpl) Create(ctx context.Context, warehouseID uuid.U
 		// 2. Create Inbound Order
 		order := entity.InboundOrder{
 			ID:                uuid.New(),
-			WarehouseID:       warehouseID,
+			LocationID:        locationID,
 			CustomerID:        request.CustomerID,
 			OrderNumber:       "IN-" + uuid.NewString()[:8],
 			Status:            entity.InboundStatusDraft,
@@ -165,10 +165,6 @@ func (s *InboundOrderServiceImpl) Update(ctx context.Context, id uuid.UUID, requ
 
 	if request.CustomerID != nil {
 		inboundOrderById.CustomerID = *request.CustomerID
-	}
-
-	if request.WarehouseID != nil {
-		inboundOrderById.WarehouseID = *request.WarehouseID
 	}
 
 	if request.ExpectedArrivalAt != nil {

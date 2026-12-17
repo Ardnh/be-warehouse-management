@@ -10,7 +10,7 @@ http:
       type: json
       data: |-
          {
-           "warehouse_id":"771c5708-7700-408b-bd58-db898ba7fba9",
+
            "customer_id":"771c5708-7700-408b-bd58-db898ba7fba9",
            "expected_arrival_at":"2026-09-30T07:22:00.000Z",
            "notes":"New inbound order",

@@ -6,7 +6,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func GenerateToken(secretKey []byte, userID string) (*string, *string, error) {
+func GenerateToken(secretKey []byte, userID string, locationID string) (*string, *string, error) {
 
 	token := jwt.New(jwt.SigningMethodHS256)
 
@@ -16,6 +16,7 @@ func GenerateToken(secretKey []byte, userID string) (*string, *string, error) {
 	claims := token.Claims.(jwt.MapClaims)
 
 	claims["user_id"] = userID
+	claims["location_id"] = locationID
 	claims["exp"] = expiredTime
 
 	// Generate signed token string

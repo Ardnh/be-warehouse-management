@@ -12,7 +12,9 @@ type ReceivingItemResponse struct {
 	ReceivingID        uuid.UUID `json:"receiving_id"`
 	InboundOrderItemID uuid.UUID `json:"inbound_order_item_id"`
 	ProductID          uuid.UUID `json:"product_id"`
+	ExpectedQty        int       `json:"expected_qty"`
 	ReceivedQty        int       `json:"received_qty"`
+	RemainingQty       int       `json:"remaining_qty"`
 	CreatedAt          time.Time `json:"created_at"`
 	UpdatedAt          time.Time `json:"updated_at"`
 }
@@ -34,7 +36,7 @@ type UpdateReceivingItemRequest struct {
 }
 
 func ToReceivingItemResponse(e *entity.ReceivingItem) ReceivingItemResponse {
-	return ReceivingItemResponse{
+	response := ReceivingItemResponse{
 		ID:                 e.ID,
 		ReceivingID:        e.ReceivingID,
 		InboundOrderItemID: e.InboundOrderItemID,
@@ -43,6 +45,13 @@ func ToReceivingItemResponse(e *entity.ReceivingItem) ReceivingItemResponse {
 		CreatedAt:          e.CreatedAt,
 		UpdatedAt:          e.UpdatedAt,
 	}
+
+	if e.InboundOrderItem != nil {
+		response.ExpectedQty = e.InboundOrderItem.ExpectedQty
+		response.RemainingQty = e.InboundOrderItem.RemainingQty()
+	}
+
+	return response
 }
 
 func ToReceivingItemResponses(list []entity.ReceivingItem) []ReceivingItemResponse {

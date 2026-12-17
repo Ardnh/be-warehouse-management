@@ -45,10 +45,16 @@ func (s *AuthServiceImpl) Login(ctx context.Context, req dto.LoginRequestDto) (*
 		return nil, fiber.ErrBadRequest
 	}
 
-	secretKey := []byte(s.appConfig.App.JWTSecret)
+	if user.Assignments == nil || user.Assignments.LocationID == uuid.Nil {
+		s.log.WithField("user_id", user.ID.String()).Warn("login denied because user has no location assignment")
+		return nil, fiber.NewError(fiber.StatusForbidden, "user has no location assignment")
+	}
 
-	// Generate temporary token
-	token, expiredTimeISO, err := utils.GenerateToken(secretKey, user.ID.String())
+	secretKey := []byte(s.appConfig.App.JWTSecret)
+	locationID := user.Assignments.LocationID.String()
+
+	// Generate a token scoped to the user's assigned location.
+	token, expiredTimeISO, err := utils.GenerateToken(secretKey, user.ID.String(), locationID)
 	if err != nil {
 		s.log.WithFields(logrus.Fields{
 			"user_id": user.ID.String(),

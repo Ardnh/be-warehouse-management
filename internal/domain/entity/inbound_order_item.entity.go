@@ -20,3 +20,29 @@ type InboundOrderItem struct {
 }
 
 func (InboundOrderItem) TableName() string { return "inbound_order_items" }
+
+func (i *InboundOrderItem) TotalReceivedQty() int {
+	if i == nil {
+		return 0
+	}
+
+	total := 0
+	for _, receivingItem := range i.ReceivingItems {
+		if receivingItem.Receiving == nil || receivingItem.Receiving.Status != "cancelled" {
+			total += receivingItem.ReceivedQty
+		}
+	}
+	return total
+}
+
+func (i *InboundOrderItem) RemainingQty() int {
+	if i == nil {
+		return 0
+	}
+
+	remaining := i.ExpectedQty - i.TotalReceivedQty()
+	if remaining < 0 {
+		return 0
+	}
+	return remaining
+}

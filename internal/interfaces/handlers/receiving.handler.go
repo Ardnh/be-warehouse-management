@@ -49,7 +49,11 @@ func (h *ReceivingHandler) Create(c fiber.Ctx) error {
 	if e := h.validator.Struct(&r); e != nil {
 		return responses.NewErrorResponse(c, 400, fiber.ErrBadRequest.Message, vu.FormatValidationErrors(e))
 	}
-	if e := h.service.Create(c.Context(), r); e != nil {
+	locationID, e := masterLocationID(c)
+	if e != nil {
+		return responses.HandleError(c, e)
+	}
+	if e = h.service.Create(c.Context(), locationID, r); e != nil {
 		return responses.HandleError(c, e)
 	}
 	return responses.NewSuccessResponse(c, 201, "Receiving created successfully", nil)

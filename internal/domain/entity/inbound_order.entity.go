@@ -40,11 +40,11 @@ func (s InboundOrderStatus) IsFinal() bool {
 
 type InboundOrder struct {
 	ID                uuid.UUID          `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
-	WarehouseID       uuid.UUID          `gorm:"type:uuid;not null;index"`
+	LocationID        uuid.UUID          `gorm:"type:uuid;not null;index"`
 	CustomerID        uuid.UUID          `gorm:"type:uuid;not null;index"`
 	OrderNumber       string             `gorm:"type:varchar(50);not null;uniqueIndex"`
 	Status            InboundOrderStatus `gorm:"type:varchar(30);not null;index;default:'DRAFT'"`
-	ExpectedArrivalAt  types.Date `gorm:"type:date;index"`
+	ExpectedArrivalAt types.Date         `gorm:"type:date;index"`
 	Notes             *string            `gorm:"type:text"`
 	CreatedAt         time.Time          `gorm:"type:timestamptz;not null;default:now()"`
 	UpdatedAt         time.Time          `gorm:"type:timestamptz;not null;default:now()"`
@@ -52,7 +52,7 @@ type InboundOrder struct {
 	Customer   *Customer          `gorm:"foreignKey:CustomerID"`
 	Items      []InboundOrderItem `gorm:"foreignKey:InboundOrderID"`
 	Receivings []Receiving        `gorm:"foreignKey:InboundOrderID"`
-	Warehouse  *Warehouse         `gorm:"foreignKey:WarehouseID"`
+	Location   *Location          `gorm:"foreignKey:LocationID"`
 }
 
 func (InboundOrder) TableName() string { return "inbound_orders" }

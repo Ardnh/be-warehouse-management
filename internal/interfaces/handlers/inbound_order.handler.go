@@ -7,7 +7,7 @@ import (
 	validator_utils "github.com/Ardnh/be-warehouse-management/internal/utils/validator"
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v3"
-	"github.com/google/uuid"
+
 	"github.com/sirupsen/logrus"
 )
 
@@ -76,19 +76,17 @@ func (h *InboundOrderHandler) Create(c fiber.Ctx) error {
 		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, validator_utils.FormatValidationErrors(err))
 	}
 
-	if request.WarehouseID == nil || *request.WarehouseID == uuid.Nil {
-		entry.Warn("warehouse_id is missing or invalid in inbound order request")
-		return responses.NewErrorResponse(c, fiber.StatusBadRequest, fiber.ErrBadRequest.Message, map[string]string{
-			"warehouse_id": "warehouse_id is required and must be a valid UUID",
-		})
+	locationID, err := masterLocationID(c)
+	if err != nil {
+		entry.WithError(err).Warn("user location is missing or invalid in token")
+		return responses.HandleError(c, err)
 	}
-	warehouseID := *request.WarehouseID
 	entry = entry.WithFields(logrus.Fields{
-		"warehouse_id": warehouseID.String(),
-		"customer_id":  request.CustomerID.String(),
-		"item_count":   len(request.Items),
+		"location_id": locationID.String(),
+		"customer_id": request.CustomerID.String(),
+		"item_count":  len(request.Items),
 	})
-	if err := h.service.Create(c.Context(), warehouseID, request); err != nil {
+	if err := h.service.Create(c.Context(), locationID, request); err != nil {
 		entry.WithError(err).Error("failed to create inbound order")
 		return responses.HandleError(c, err)
 	}
